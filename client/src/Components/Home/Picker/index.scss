@@ -13,14 +13,20 @@
   }
   em { place-self: center; color: var(--quiet); font-size: 14px; }
   button {
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    display: grid;
+    &:active:not(:disabled) { transform: none; }
+  }
+  .team {
+    pointer-events: none;
+    min-width: 0;
     display: flex; gap: 7px; align-items: center; text-align: left;
     padding: 6px 8px; border-radius: 5px; min-height: 48px;
     font: bold clamp(15px, 4.3vw, 19px)/1.15 var(--serif); letter-spacing: -.45px;
     overflow-wrap: anywhere;
-    @media (hover: hover) {
-      &[aria-pressed=false]:hover:enabled { background: #142d4a0c; }
-    }
-    &[aria-pressed=true] {
+    &.selected {
       background: var(--ink); color: var(--paper);
       .monogram, small { color: inherit; }
     }
@@ -30,7 +36,7 @@
   .monogram { flex: none; color: var(--school); min-width: 24px; text-align: center; font: bold 18px var(--serif); letter-spacing: -1px; }
   .outcome { margin-top: 8px; text-align: center; font-weight: 600; }
   @media (max-width: 375px) {
-    button { gap: 4px; padding-inline: 3px; font-size: 14px; }
+    .team { gap: 4px; padding-inline: 3px; font-size: 14px; }
     .monogram { min-width: 18px; font-size: 15px; }
     .game-info { font-size: 11px; }
   }

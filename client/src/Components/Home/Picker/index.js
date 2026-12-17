@@ -23,10 +23,12 @@ export default function Picker({ game, selected, locked, onChange, saving }) {
   const teamButton = (team, home) => {
     const active = team === selected;
     const spread = !locked && Number.isFinite(game.homeSpread) && formatLine(home ? game.homeSpread : -game.homeSpread);
-    return <button disabled={locked || saving} aria-pressed={active} onClick={() => onChange(active ? null : team)}>
-      {monogram(game, team, home ? 'home' : 'away')}
-      <span>{team}{spread && <small>{spread}</small>}</span>
-      {active && <b aria-hidden="true">{game.result && game.result !== team ? '×' : '✓'}</b>}
+    return <button type="button" disabled={locked || saving} aria-pressed={active} onClick={() => onChange(active ? null : team)}>
+      <span className={active ? 'team selected' : 'team'}>
+        {monogram(game, team, home ? 'home' : 'away')}
+        <span>{team}{spread && <small>{spread}</small>}</span>
+        {active && <b aria-hidden="true">{game.result && game.result !== team ? '×' : '✓'}</b>}
+      </span>
     </button>;
   };
   return <section className="picker" aria-label={game.team1 + ' versus ' + game.team2}>
