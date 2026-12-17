@@ -1,7 +1,6 @@
 import { useContext } from 'react';
 import { UserContext } from '../../Context/UserContext';
 import { useNavigate } from 'react-router-dom';
-import { PlayerName } from '../Champion';
 import './index.scss';
 
 export default function SelectUser() {
@@ -16,7 +15,7 @@ export default function SelectUser() {
     <div className="players">
       {['Jack', 'Matt', 'Nick', 'Rich', 'Kyle', 'Logan', 'Mogo'].map(name =>
         <button key={name} onClick={() => { login(name); navigate('/'); }}>
-          <span><PlayerName name={name} /></span>
+          <span>{name}</span>
           {user === name && <small>Current player</small>}
           <span aria-hidden="true">→</span>
         </button>)}
