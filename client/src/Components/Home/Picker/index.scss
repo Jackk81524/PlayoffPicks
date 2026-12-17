@@ -17,7 +17,9 @@
     padding: 6px 8px; border-radius: 5px; min-height: 48px;
     font: bold clamp(15px, 4.3vw, 19px)/1.15 var(--serif); letter-spacing: -.45px;
     overflow-wrap: anywhere;
-    &:hover:enabled { background: #142d4a0c; }
+    @media (hover: hover) {
+      &[aria-pressed=false]:hover:enabled { background: #142d4a0c; }
+    }
     &[aria-pressed=true] {
       background: var(--ink); color: var(--paper);
       .monogram, small { color: inherit; }
