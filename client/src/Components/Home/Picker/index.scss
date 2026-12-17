@@ -51,3 +51,10 @@
     }
 }
 
+.picker {
+    text-align: center;
+    font: 500 0.85rem Inter, sans-serif;
+    color: var(--main-dark);
+    margin: 0 0 1.5rem;
+    .button { margin: 6px 0; max-width: 44vw; }
+}

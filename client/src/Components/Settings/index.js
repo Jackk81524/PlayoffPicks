@@ -1,6 +1,6 @@
 import AddGame from './AddGame';
 import './index.scss';
-import React, { useEffect, useState, useContext } from 'react'
+import React, { useState, useContext } from 'react'
 import SetResult from './SetResult';
 import AddWeek from './AddWeek';
 import { UserContext } from '../../Context/UserContext';
@@ -31,10 +31,10 @@ const Settings = () => {
 
     const { user } = useContext(UserContext);
 
-    const { url: picksUrl } = useContext(PicksContext);
+    const { url: picksUrl, refresh } = useContext(PicksContext);
 
     const handleResetScores = async () => {
-        const confirmed = window.confirm('Are you sure you want to permanently delete all Picks and reset all users\' Wins/Losses to 0? This cannot be undone.');
+        const confirmed = window.confirm('Are you sure you want to clear this season’s picks and manual games? Automatic games and results will return. This cannot be undone.');
         if (!confirmed) return;
         // prefer PicksContext url (already includes /api/ in this app),
         // otherwise use REACT_APP_API_URL or default to server port 5001
@@ -54,6 +54,7 @@ const Settings = () => {
             });
             const json = await resp.json();
             if (resp.ok) {
+                await refresh();
                 alert('Reset successful');
             } else {
                 alert('Reset failed: ' + (json.error || JSON.stringify(json)));

@@ -35,7 +35,7 @@ const Navbar = () => {
                         <FontAwesomeIcon icon = {faTrophy} color='white' />
                     </NavLink>
                 </nav>
-                {user == "Jack" && (
+                {user === "Jack" && (
                     <nav>
                         <NavLink exact={true} activeClassName="active" to="/settings" className="side-text add-right">
                             <FontAwesomeIcon icon = {faAdd} color='white' />

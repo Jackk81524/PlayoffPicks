@@ -13,7 +13,7 @@ export const useFetchStandings = (url) => {
 
         const fetchStandings = async () => {
             try {
-                setLoading(true);
+                setError(null);
                 
                 const response = await fetch(url);
                 if (!response.ok) {
@@ -38,9 +38,11 @@ export const useFetchStandings = (url) => {
         };
 
         fetchStandings();
+        const timer = setInterval(fetchStandings, 60000);
 
         return () => {
             isMounted = false; 
+            clearInterval(timer);
         };
     }, [url]);
 

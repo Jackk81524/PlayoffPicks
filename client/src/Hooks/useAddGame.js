@@ -1,9 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 export const useAddGame = () => {
     const [loading, setLoading] = useState(null);
     const [error, setError] = useState(null);
-    const [result, setResult] = useState(null);
 
     const addGame = async (url, Week, gameTime, team1, team2) => {
         try {
@@ -27,9 +26,7 @@ export const useAddGame = () => {
             if (!response.ok) {
                 throw new Error('Failed to fetch data');
             }
-            const res = await response.json();
 
-            setResult(res.result);
 
         } catch (err) {
             setError(err);

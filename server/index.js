@@ -1,10 +1,9 @@
-const { uploadProcessData, uploadPicksData, fetchPicksData, addGame, fetchStandingsData, initializeFirebaseApp, addResult, addWeek, resetScores } = require('./firebase');
+const { uploadPicksData, fetchPicksData, addGame, fetchStandingsData, addResult, addWeek, resetScores } = require("./firebase");
 const express = require('express')
 const cors = require('cors');
 
 const app = express()
 app.use(express.json());
-initializeFirebaseApp();
 
 const allowedOrigins = [
     'http://localhost:3000', 
@@ -27,96 +26,29 @@ const corsOptions = {
   
 app.use(cors(corsOptions));
 
-app.get("/api/allData", async (req, res) => {
-    try {
-        const out = await fetchPicksData();
-        res.json({
-            Weeks : out
-        });
-    } catch (error) {
-        console.log(error);
-        return error.Error;
-    }
-});
-
-app.post('/api/resetScores', async (req, res) => {
-    try {
-        const user = req.body && req.body.user;
-        if (user !== 'Jack') {
-            return res.status(403).json({ error: 'Forbidden' });
+function endpoint(action) {
+    return async (req, res) => {
+        try {
+            res.set('Cache-Control', 'no-store');
+            const result = await action(req.body);
+            res.json(result ?? { result: 'Success' });
+        } catch (error) {
+            console.error(error);
+            if (error.message.startsWith('Game locked')) return res.status(409).json({ error: error.message });
+            res.status(500).json({ error: 'Could not complete request' });
         }
-        await resetScores();
-        return res.json({ status: 'success' });
-    } catch (error) {
-        console.error('resetScores error', error);
-        return res.status(500).json({ error: 'reset failed' });
-    }
-});
+    };
+}
+app.get('/api/allData', endpoint(async () => ({ Weeks: await fetchPicksData() })));
+app.get('/api/getStandings', endpoint(fetchStandingsData));
+app.post('/api/updatePick', endpoint(uploadPicksData));
+app.post('/api/addGame', endpoint(addGame));
+app.post('/api/addResult', endpoint(addResult));
+app.post('/api/addWeek', endpoint(addWeek));
+app.post('/api/resetScores', (req, res, next) => {
+    if (req.body?.user !== 'Jack') return res.sendStatus(403);
+    next();
+}, endpoint(resetScores));
 
-app.post("/api/updatePick", async (req, res) => {
-    try {
-        const requestData = req.body;
-
-        const out = await uploadPicksData(requestData);
-        res.json({
-            result : out
-        });
-    } catch (error) {
-        console.log(error);
-        return error.Error;
-    }
-});
-
-app.post("/api/addGame", async (req, res) => {
-    try {
-        const requestData = req.body;
-
-        const out = await addGame(requestData);
-        res.json({
-            result : out
-        });
-    } catch (error) {
-        console.log(error);
-        return error.Error;
-    }
-});
-
-app.get("/api/getStandings", async (req, res) => {
-    try {
-        const out = await fetchStandingsData();
-        res.json(out);
-    } catch (error) {
-        console.log(error);
-        return error.Error
-    }
-});
-
-app.post("/api/addResult", async (req, res) => {
-    try {
-        const requestData = req.body;
-
-        const out = await addResult(requestData);
-        res.json({
-            result : out
-        });
-    } catch (error) {
-        console.log(error);
-        return error.Error;
-    }
-});
-
-app.post("/api/addWeek", async (req, res) => {
-    try {
-        const requestData = req.body;
-
-        const out = await addWeek(requestData);
-        res.json({
-            result : out
-        });
-    } catch (error) {
-        console.log(error);
-        return error.Error;
-    }
-});
-
-app.listen(5001, console.log("Server started..."))
+if (require.main === module) app.listen(5001);
+module.exports = app;

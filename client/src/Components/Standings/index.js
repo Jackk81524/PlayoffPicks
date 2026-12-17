@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import React, { useContext } from 'react'
 import './index.scss';
 import { useFetchStandings } from '../../Hooks/useFetchStandings';
 import { PicksContext } from '../../Context/PicksContext';

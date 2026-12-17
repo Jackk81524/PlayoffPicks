@@ -1,59 +1,23 @@
-import React, { useContext, useEffect, useState } from 'react';
 import './index.scss';
-import { UserContext } from '../../../Context/UserContext';
 
-const Picker = ({ game }) => {
-  const { user } = useContext(UserContext);
-  const [selected, setSelected] = useState(game?.picks[user] || null);
-  const [isGameStarted, setIsGameStarted] = useState(false);
-  const [result, setResult] = useState(null);
-
-  const handleSelection = (selection) => {
-    game.picks[user] = selection === selected ? null : selection;
-    setSelected(selection === selected ? null : selection);
-  };
-
-  useEffect(() => {
-    if (game) {
-      setSelected(game.picks[user]);
-      const currentDate = new Date();
-      const lockDate = new Date(game.gameTime);
-
-      setIsGameStarted(currentDate > lockDate || game.result != null);
-
-      if (game.result !== null) {
-        setResult(game.result === game.picks[user] ? 'correct' : 'incorrect');
-      } else {
-        setResult(null);
-      }
-    }
-  }, [game, result]);
-
-  const getButtonClass = (team) => {
-    if (selected === team) {
-      if (result === 'correct') return 'selected correct';
-      if (result === 'incorrect') return 'selected incorrect';
-      if (result === null) return 'selected pending';
-    }
-    return '';
-  };
-
+const Picker = ({ game, selected, locked, onChange, saving }) => {
+  const kickoff = new Date(game.gameTime).toLocaleString('en-US', {
+    weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
+  });
+  const status = game.result ? `Final · ${game.result} wins${game.score ? ' · ' + game.score : ''}`
+    : locked ? 'Locked' : 'Locks at kickoff';
   return (
     <div className="picker">
-      <button
-        onClick={() => handleSelection(game.team1)}
-        className={`left ${getButtonClass(game.team1)} button`}
-        disabled={isGameStarted}
-      >
-        {game.team1}
-      </button>
-      <button
-        onClick={() => handleSelection(game.team2)}
-        className={`right ${getButtonClass(game.team2)} button`}
-        disabled={isGameStarted}
-      >
-        {game.team2}
-      </button>
+      <div>{kickoff}</div>
+      {[game.team1, game.team2].map((team, index) => {
+        const outcome = !game.result ? 'pending' : game.result === team ? 'correct' : 'incorrect';
+        return <button key={team} disabled={locked || saving} aria-pressed={selected === team}
+          onClick={() => onChange(selected === team ? null : team)}
+          className={`${index ? 'right' : 'left'} button ${selected === team ? 'selected ' + outcome : ''}`}>
+          {team}
+        </button>;
+      })}
+      <div>{status}</div>
     </div>
   );
 };

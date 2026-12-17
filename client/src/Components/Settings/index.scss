@@ -70,7 +70,7 @@ input[type="datetime-local"].settings-box {
     margin: 6px 0;
     background: transparent;
     border: 1px solid rgba(255,255,255,0.15);
-    color: rgba(255,255,255,0.9);
+    color: var(--error);
     font-size: 1.6vh;
     cursor: pointer;
     transition: background-color 150ms ease, opacity 150ms ease;

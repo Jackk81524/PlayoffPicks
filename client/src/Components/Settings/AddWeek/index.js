@@ -6,7 +6,7 @@ import './index.scss';
 import React, { useContext, useState } from 'react'
 
 const AddWeek = () => {
-  const { url } = useContext(PicksContext);
+  const { url, refresh } = useContext(PicksContext);
   const { addWeek, loading, error } = useAddWeek();
 
   const [week, setWeek ] = useState('');
@@ -21,7 +21,7 @@ const AddWeek = () => {
   };
 
   const isSubmitDisabled = () => {
-    if(week != '' && startTime != ''){   
+    if(week !== '' && startTime !== ''){
       return false
     } else {
       return true;
@@ -33,6 +33,7 @@ const AddWeek = () => {
       const startTimeUtc = newDate.toISOString();
 
       await addWeek(url + 'addWeek', week, startTimeUtc);
+      await refresh();
       
       setWeek('');
       setStartTime('');

@@ -1,9 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 export const useAddWeek = () => {
     const [loading, setLoading] = useState(null);
     const [error, setError] = useState(null);
-    const [result, setResult] = useState(null);
 
     const addWeek = async (url, Week, startTime) => {
         try {
@@ -25,9 +24,7 @@ export const useAddWeek = () => {
             if (!response.ok) {
                 throw new Error('Failed to fetch data');
             }
-            const res = await response.json();
 
-            setResult(res.result);
 
         } catch (err) {
             setError(err);

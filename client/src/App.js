@@ -19,7 +19,7 @@ function AppContent() {
               <Route index element={user ? <Home /> : <Navigate to="/login" replace />} />
               <Route path="/standings" element={user ? <Standings /> : <Navigate to="/login" replace />} />
               <Route path="/login" element={<SelectUser />} />
-              <Route path="/settings" element={user ? <Settings /> : <Navigate to="/login"/>} />
+              <Route path="/settings" element={user === 'Jack' ? <Settings /> : <Navigate to="/login"/>} />
         </Route>
       </Routes>
     </>

@@ -1,49 +1,32 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export const useFetchWeeks = (url) => {
-    const [weeksList, setWeeksList] = useState([]);
     const [weeksData, setWeeksData] = useState({});
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-   
-    // test
-    useEffect(() => {
-        let isMounted = true; 
-
-        const fetchWeeks = async () => {
-            try {
-                setLoading(true);
-
-                const response = await fetch(url);
-                if (!response.ok) {
-                    throw new Error('Failed to fetch data');
-                }
-        
-                const result = await response.json();
-
-                if (isMounted) {
-                    const sortedWeeks = Object.entries(result.Weeks)
-                        .sort((a, b) => new Date(b[1].startTime) - new Date(a[1].startTime)) // Descending order
-                        .map(week => week[0]);
-                    
-                    setWeeksList(sortedWeeks);
-                    setWeeksData(result.Weeks);
-                    setLoading(false);
-                }
-            } catch (err) {
-                if (isMounted) {
-                    setError(err.message);
-                    setLoading(false);
-                }
+    const request = useRef(0);
+    const refresh = useCallback(async () => {
+        const id = ++request.current;
+        try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error('Could not load games.');
+            const result = await response.json();
+            if (id === request.current) {
+                setWeeksData(result.Weeks);
+                setError(null);
             }
-        };
-
-        fetchWeeks();
-
-        return () => {
-            isMounted = false; 
-        };
+        } catch (err) {
+            if (id === request.current) setError(err.message);
+        } finally {
+            if (id === request.current) setLoading(false);
+        }
     }, [url]);
 
-    return { weeksList, weeksData, loading, error };
+    useEffect(() => {
+        refresh();
+    }, [refresh]);
+
+    const weeksList = Object.keys(weeksData).sort((a,b) =>
+        Date.parse(weeksData[b].startTime) - Date.parse(weeksData[a].startTime));
+    return { weeksList, weeksData, loading, error, refresh };
 };

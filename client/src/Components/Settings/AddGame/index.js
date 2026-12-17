@@ -6,7 +6,7 @@ import './index.scss';
 import React, { useContext, useEffect, useState } from 'react'
 
 const AddGame = () => {
-    const { weeksList, url } = useContext(PicksContext);
+    const { weeksList, url, refresh } = useContext(PicksContext);
     const { addGame, loading, error } = useAddGame();
 
     const [ selectedWeek, setSelectedWeek ] = useState('');
@@ -33,7 +33,7 @@ const AddGame = () => {
     };
 
     const isSubmitDisabled = () => {
-        if(team1 != '' && team2 != '' && gameTime != ''){
+        if(team1 !== '' && team2 !== '' && gameTime !== ''){
             return false;
         } else {
             return true;
@@ -44,6 +44,7 @@ const AddGame = () => {
         const newDate = new Date(gameTime);
         const gameTimeUtc = newDate.toISOString();
         await addGame(url + 'addGame', selectedWeek, gameTimeUtc, team1, team2);
+        await refresh();
         
         setTeam1('');
         setTeam2('');
