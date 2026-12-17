@@ -5,6 +5,13 @@ const feeds = {
   nfl: `nfl/scoreboard?dates=${season + 1}&limit=100`
 };
 
+function homeSpread(game) {
+  const odds = game.odds?.[0];
+  const line = odds?.pointSpread?.home?.close?.line;
+  if (typeof line === 'string' && /^[+-]?\d+(\.\d+)?$/.test(line)) return Number(line);
+  return Number.isFinite(odds?.spread) ? odds.spread : null;
+}
+
 function normalize(event, league) {
   const game = event.competitions?.[0];
   if (event.season?.year !== season || event.season.type !== 3 || !game?.timeValid) return;
@@ -29,6 +36,7 @@ function normalize(event, league) {
     week, id: league + '-' + event.id,
     fields: {
       team1: names[0], team2: names[1], gameTime: new Date(event.date).toISOString(),
+      homeSpread: status.name === 'STATUS_SCHEDULED' ? homeSpread(game) : null,
       started: status.state === 'in' || final || status.name !== 'STATUS_SCHEDULED',
       result: final ? names[winner] : null,
       score: final ? [teams[winner].score, teams[1 - winner].score].join('–') : null

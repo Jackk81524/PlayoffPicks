@@ -1,5 +1,7 @@
 import './index.scss';
 
+const formatLine = points => points === 0 ? 'PK' : (points > 0 ? '+' : '−') + Math.abs(points);
+
 const Picker = ({ game, selected, locked, onChange, saving }) => {
   const kickoff = new Date(game.gameTime).toLocaleString('en-US', {
     weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
@@ -15,6 +17,8 @@ const Picker = ({ game, selected, locked, onChange, saving }) => {
           onClick={() => onChange(selected === team ? null : team)}
           className={`${index ? 'right' : 'left'} button ${selected === team ? 'selected ' + outcome : ''}`}>
           {team}
+          {!locked && Number.isFinite(game.homeSpread) &&
+            <small className="spread"> {formatLine(index === 0 ? -game.homeSpread : game.homeSpread)}</small>}
         </button>;
       })}
       <div>{status}</div>

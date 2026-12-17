@@ -33,6 +33,22 @@ test('only confirmed playoff games, no live winners or Pro Bowl', () => {
     assert.equal(normalize(event, 'nfl'), undefined);
 });
 
+test('pregame lines retain the home sign, including pick’em and missing lines', () => {
+    const event = fixture();
+    event.status.type = { state: 'pre', name: 'STATUS_SCHEDULED' };
+    const line = () => normalize(event, 'cfp').fields.homeSpread;
+    assert.equal(line(), null);
+    const odds = { spread: 0 };
+    event.competitions[0].odds = [odds];
+    assert.equal(line(), 0);
+    odds.spread = -4.5;
+    assert.equal(line(), -4.5);
+    odds.pointSpread = { home: { close: { line: '+1.5' } } };
+    assert.equal(line(), 1.5);
+    event.status.type = { state: 'in', name: 'STATUS_IN_PROGRESS' };
+    assert.equal(line(), null);
+});
+
 test('one final per game, including after a correction and a missing pick', () => {
     const game = { result: 'BYU', picks: { Jack: 'Indiana', Matt: 'BYU' } };
     const weeks = { round: { Games: { a: game, b: { result: null, picks: {} } } } };

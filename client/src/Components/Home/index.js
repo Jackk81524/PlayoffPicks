@@ -62,6 +62,8 @@ const Home = () => {
                 onChange={e => { setWeek(e.target.value); setMessage(''); setDrafts({}); }}>
                 {weeksList.map(w => <option key={w}>{w}</option>)}
             </select>
+            {games.some(([, g]) => !locked(g) && Number.isFinite(g.homeSpread)) &&
+                <p className="line-note">Pick the winner. Spreads are for reference only.</p>}
             {error && <p>{error} Showing last saved schedule.</p>}
             {games.map(([id, game]) => <Picker key={id} game={game} locked={locked(game)} saving={saving}
                 selected={!locked(game) && id in drafts ? drafts[id] : game.picks[user]}

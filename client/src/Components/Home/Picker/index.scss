@@ -15,7 +15,7 @@
 
         &:disabled{
             border-color: #444;
-            color: #888;
+            color: var(--main-light);
             cursor: default;
         }
     }
@@ -57,4 +57,5 @@
     color: var(--main-dark);
     margin: 0 0 1.5rem;
     .button { margin: 6px 0; max-width: 44vw; }
+    .spread { display: block; margin-top: 3px; font-size: 0.81rem; font-variant-numeric: tabular-nums; }
 }
