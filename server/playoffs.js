@@ -32,10 +32,16 @@ function normalize(event, league) {
   const winner = teams.findIndex(t => t.winner === true);
   const final = status.completed && status.name === 'STATUS_FINAL' && winner !== -1;
   if (!final && !['pre','in'].includes(status.state)) return;
+  const address = game.venue?.address;
+  const [away, home] = teams.map(t => t.team);
   return {
     week, id: league + '-' + event.id,
     fields: {
       team1: names[0], team2: names[1], gameTime: new Date(event.date).toISOString(),
+      location: [address?.city, address?.state].filter(Boolean).join(', '),
+      neutral: !!game.neutralSite,
+      awayCode: away.abbreviation || '', homeCode: home.abbreviation || '',
+      awayColor: away.color || '', homeColor: home.color || '',
       homeSpread: status.name === 'STATUS_SCHEDULED' ? homeSpread(game) : null,
       started: status.state === 'in' || final || status.name !== 'STATUS_SCHEDULED',
       result: final ? names[winner] : null,

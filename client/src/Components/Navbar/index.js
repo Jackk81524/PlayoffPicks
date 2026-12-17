@@ -1,50 +1,23 @@
-import React, { useContext } from 'react'
-import './index.scss'
-import { NavLink, useNavigate } from 'react-router-dom'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faHome, faTrophy, faAdd, faArrowLeft } from '@fortawesome/free-solid-svg-icons'
-import { UserContext } from '../../Context/UserContext'
+import { useContext } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { UserContext } from '../../Context/UserContext';
+import { FaCog } from 'react-icons/fa';
+import './index.scss';
 
-
-const Navbar = () => {
-    const { user } = useContext(UserContext);
-    const navigate = useNavigate();
-
-    return (
-        <div className="nav-bar">
-            <div className="left-nav">
-                <nav>
-                    <button className="side-text back" onClick={() => navigate('/login')} aria-label="Login">
-                        <FontAwesomeIcon icon={faArrowLeft} color='white' />
-                    </button>
-                </nav>
-                <nav>
-                    <NavLink exact={true} activeClassName="active" to="/" className="side-text">
-                        <FontAwesomeIcon icon = {faHome} color='white' />
-                    </NavLink>
-                </nav>
-            </div>
-
-            <h1>
-                Big 7
-            </h1>
-
-            <div className="right-nav">
-                <nav>
-                    <NavLink exact={true} activeClassName="active" to="/standings" className="side-text">
-                        <FontAwesomeIcon icon = {faTrophy} color='white' />
-                    </NavLink>
-                </nav>
-                {user === "Jack" && (
-                    <nav>
-                        <NavLink exact={true} activeClassName="active" to="/settings" className="side-text add-right">
-                            <FontAwesomeIcon icon = {faAdd} color='white' />
-                        </NavLink>
-                    </nav>
-                )}
-            </div>
-        </div>
-    )
+export default function Navbar() {
+  const { user } = useContext(UserContext);
+  const login = useLocation().pathname === '/login';
+  return <header className="nav-bar">
+    <Link className="brand" to="/">Big <span>7</span></Link>
+    {login || !user ? <span className="season">2026–27</span> : <>
+      <nav aria-label="Main">
+        <NavLink to="/" end>Picks</NavLink>
+        <NavLink to="/standings">Standings</NavLink>
+      </nav>
+      <div className="account">
+        {user === 'Jack' && <NavLink to="/settings" aria-label="Settings"><FaCog /></NavLink>}
+        <Link to="/login" aria-label={user + ', switch player'}>{user} <span aria-hidden="true">⌄</span></Link>
+      </div>
+    </>}
+  </header>;
 }
-
-export default Navbar

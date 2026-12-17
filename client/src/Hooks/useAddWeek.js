@@ -7,6 +7,7 @@ export const useAddWeek = () => {
     const addWeek = async (url, Week, startTime) => {
         try {
             setLoading(true);
+            setError(null);
 
             const data = {
                 "Week" : Week,
@@ -26,6 +27,7 @@ export const useAddWeek = () => {
             }
 
 
+            return true;
         } catch (err) {
             setError(err);
         } finally {

@@ -1,100 +1,52 @@
-import AddGame from './AddGame';
-import './index.scss';
-import React, { useState, useContext } from 'react'
-import SetResult from './SetResult';
-import AddWeek from './AddWeek';
-import { UserContext } from '../../Context/UserContext';
+import { useContext, useState } from 'react';
 import { PicksContext } from '../../Context/PicksContext';
+import { UserContext } from '../../Context/UserContext';
+import AddGame from './AddGame';
+import AddWeek from './AddWeek';
+import SetResult from './SetResult';
+import './index.scss';
 
-const Settings = () => {
-    const [addGameView, setAddGameView] = useState(true);
-    const [addWeekView, setAddWeekView] = useState(false);
-    const [resultView, setResultView] = useState(false);
-    
-    const handleAddGame = () => {
-        setAddGameView(true);
-        setAddWeekView(false);
-        setResultView(false);
-    };
+const views = { 'Add game': AddGame, 'Add week': AddWeek, 'Set result': SetResult };
 
-    const handleAddWeek = () => {
-        setAddGameView(false);
-        setAddWeekView(true);
-        setResultView(false);
-    };
+export default function Settings() {
+  const [tab, setTab] = useState('Add game');
+  const [resetting, setResetting] = useState(false);
+  const { url, refresh } = useContext(PicksContext);
+  const { user } = useContext(UserContext);
+  const View = views[tab];
 
-    const handleSetResult = () => {
-        setAddGameView(false);
-        setAddWeekView(false);
-        setResultView(true);
-    };
+  async function reset() {
+    if (!window.confirm('Clear all picks, manual games and result overrides for this season? Automatic games and results will return. This cannot be undone.')) return;
+    setResetting(true);
+    try {
+      const response = await fetch(url + 'resetScores', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ user })
+      });
+      if (!response.ok) throw new Error();
+      await refresh();
+      window.alert('Season reset.');
+    } catch {
+      window.alert('Could not reset this season.');
+    } finally {
+      setResetting(false);
+    }
+  }
 
-    const { user } = useContext(UserContext);
-
-    const { url: picksUrl, refresh } = useContext(PicksContext);
-
-    const handleResetScores = async () => {
-        const confirmed = window.confirm('Are you sure you want to clear this season’s picks and manual games? Automatic games and results will return. This cannot be undone.');
-        if (!confirmed) return;
-        // prefer PicksContext url (already includes /api/ in this app),
-        // otherwise use REACT_APP_API_URL or default to server port 5001
-        const fallback = (process.env.REACT_APP_API_URL || 'http://localhost:5001').replace(/\/$/, '');
-        const raw = (picksUrl && picksUrl.toString()) || fallback;
-        const baseNoSlash = raw.replace(/\/$/, '');
-
-        // If picksUrl already contains '/api', don't add another one
-        let endpoint = baseNoSlash;
-        if (!/\/api(\/|$)/.test(baseNoSlash)) endpoint = `${baseNoSlash}/api`;
-        endpoint = `${endpoint.replace(/\/$/, '')}/resetScores`;
-        try {
-            const resp = await fetch(endpoint, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ user: (user && (user.name || user)) || 'Unknown' })
-            });
-            const json = await resp.json();
-            if (resp.ok) {
-                await refresh();
-                alert('Reset successful');
-            } else {
-                alert('Reset failed: ' + (json.error || JSON.stringify(json)));
-            }
-        } catch (err) {
-            console.error('resetScores error', err);
-            alert('Reset failed. See console for details.');
-        }
-    };
-
-    return (
-        <div className='settings-page'>
-            <div className='settings-toggle'>
-                <button className={`settings-box ${addGameView ? 'active' :  ''}`} onClick={handleAddGame}>Add Game</button>
-                <button className={`settings-box ${addWeekView ? 'active' :  ''}`} onClick={handleAddWeek}>Add Week</button>
-                <button className={`settings-box ${resultView ? 'active' :  ''}`} onClick={handleSetResult}>Set Result</button>
-            </div>
-            
-            {user && (user === 'Jack' || (user.name && user.name === 'Jack')) && (
-                <div className='settings-reset'>
-                    <button className={`reset-button`} onClick={handleResetScores}>Reset All Scores</button>
-                </div>
-            )}
-            {addGameView && 
-                <div>
-                    <AddGame />
-                </div>
-            }
-            {addWeekView && 
-                <div>
-                    <AddWeek />
-                </div>
-            }
-            {resultView && 
-                <div>
-                    <SetResult />
-                </div>
-            }
-        </div>
-    )
+  return <div className="settings">
+    <div className="masthead">
+      <div className="kicker">Big 7 · 2026–27</div>
+      <h1>Settings</h1>
+      <p>Manage games and results</p>
+    </div>
+    <div className="settings-toggle">
+      {Object.keys(views).map(label => <button key={label} aria-pressed={tab === label}
+        onClick={() => setTab(label)}>{label}</button>)}
+    </div>
+    <View />
+    <details>
+      <summary>Season reset</summary>
+      <p>Clears this season’s picks, manual games and overrides. Scheduled games and official results will return.</p>
+      <button disabled={resetting} onClick={reset}>{resetting ? 'Resetting…' : 'Reset season'}</button>
+    </details>
+  </div>;
 }
-
-export default Settings

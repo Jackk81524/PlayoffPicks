@@ -1,74 +1,8 @@
 .home {
-    .line-note { font-size: 0.8rem; margin: 0 0 18px; text-align: center; }
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    option {
-        background-color: white;
-        color: black;
-    }
-
-    .dropdown:focus {
-        outline: none;
-        background-color: white;
-    }
-
-    .result-message {
-        text-align: center;
-        color: white;
-    }
-}
-
-.submission {
-    width: 24vh;
-    height: 5vh;
-    margin-top: 15px;
-    border-radius: 20px;
-    border: 2px solid var(--highlight);
-    font-family: "Inter", sans-serif;
-    background-color: var(--main-medium); /* Use surface color */
-    color: var(--main-light);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 2vh;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    &:hover:not(:disabled) {
-        background-color: var(--highlight);
-        color: var(--main-dark);
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(242, 201, 76, 0.3);
-    }
-
-    &:disabled {
-        border-color: #555;
-        background-color: #333;
-        color: #777;
-        opacity: 0.6;
-        cursor: not-allowed;
-    }
-}
-
-.submission:active {
-    transform: translateY(0);
-}
-
-
-
-.dropdown {
-    appearance: none;
-    width: 40vh;
-    height: 7vh;
-    border: 2px solid var(--highlight);
-    border-radius: 20px;
-    text-align-last: center;
-    background-color: white;
-    color: var(--main-dark);
-    font-family: "Nunito", sans-serif;
-    font-size: 2vh;
-    margin-bottom: 20px;
+  select { margin: 14px 0 4px; }
+  .submission {
+    display: flex; align-items: center; justify-content: space-between; margin-top: 20px;
+    span { font: italic 16px var(--serif); }
+    &:disabled { opacity: .82; }
+  }
 }

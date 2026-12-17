@@ -1,17 +1,5 @@
-.App {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    background-color: var(--main-light);
-
-    .page {
-        color: var(--main-dark);
-        margin-top: 90px; 
-        padding-top: 30px;
-        overflow-y: auto; 
-        display: flex;
-        align-items: start;
-        justify-content: center;
-        flex-grow: 1;
-    }
+.App { width: min(100%, 586px); margin: auto; padding: 0 clamp(14px, 5vw, 30px) 32px; }
+@media (min-width: 680px) {
+  body { background: #eae7df; min-height: 100vh; padding: 32px 0; }
+  .App { background: var(--paper); border-radius: 16px; box-shadow: 0 4px 24px #321c0e12, 0 0 0 1px #8f7d632b; }
 }

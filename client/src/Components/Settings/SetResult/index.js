@@ -33,25 +33,25 @@ const SetResult = () => {
   };
 
   return <div className="settings-child">
-    <select className="dropdown" value={current} onChange={e => {
+    <label>Round<select value={current} onChange={e => {
       setWeek(e.target.value); setId(''); setWinner(''); setMessage('');
     }}>
       {weeksList.map(w => <option key={w}>{w}</option>)}
-    </select>
-    <select className="dropdown" value={gameId} onChange={e => {
+    </select></label>
+    <label>Game<select value={gameId} onChange={e => {
       setId(e.target.value); setWinner(''); setMessage('');
     }}>
       {Object.entries(games).map(([key,g]) =>
         <option key={key} value={key}>{g.team1} vs {g.team2}</option>)}
-    </select>
+    </select></label>
     {game && <>
-      <p>Winner · {game.result || 'Pending'}</p>
-      <select className="dropdown" value={winner} onChange={e => setWinner(e.target.value)}>
+      <p>Current result · {game.result || 'Pending'}</p>
+      <label>Winner<select value={winner} onChange={e => setWinner(e.target.value)}>
         <option value="">Choose winner</option>
         <option>{game.team1}</option>
         <option>{game.team2}</option>
         <option value="auto">Clear manual result</option>
-      </select>
+      </select></label>
       <button className="submission" disabled={!winner || saving} onClick={submit}>Save result</button>
     </>}
     <p role="status">{message}</p>

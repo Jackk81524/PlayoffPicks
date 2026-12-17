@@ -7,6 +7,7 @@ export const useAddGame = () => {
     const addGame = async (url, Week, gameTime, team1, team2) => {
         try {
             setLoading(true);
+            setError(null);
 
             const data = {
                 "Week" : Week,
@@ -28,6 +29,7 @@ export const useAddGame = () => {
             }
 
 
+            return true;
         } catch (err) {
             setError(err);
         } finally {

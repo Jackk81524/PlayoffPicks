@@ -1,7 +1,5 @@
 import './index.scss';
 
-const LoadingSpinner = () => {
-    return <div className="spinner">67</div>;
-};
-
-export default LoadingSpinner;
+export default function LoadingSpinner() {
+  return <div className="spinner" role="status">Loading…</div>;
+}

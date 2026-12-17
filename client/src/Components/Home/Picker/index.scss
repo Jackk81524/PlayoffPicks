@@ -1,61 +1,35 @@
-.picker{
-    .button {
-        width: 17vh;
-        height: 9vh;
-        border: 2px solid var(--highlight);
-        text-align: center;
-        background-color: var(--main-medium);
-        color: var(--main-light);
-        font-family: "Inter", sans-serif;
-        font-size: 2vh;
-        font-weight: 500;
-        margin: 15px 0px;
-        transition: all 0.2s ease;
-        cursor: pointer;
-
-        &:disabled{
-            border-color: #444;
-            color: var(--main-light);
-            cursor: default;
-        }
-    }
-
-    .left {
-        border-top-left-radius: 20px;
-        border-bottom-left-radius: 20px;
-    }
-
-    .right {
-        border-top-right-radius: 20px;
-        border-bottom-right-radius: 20px;
-    }
-
-    button.pending {
-        background-color: var(--highlight);
-        color: var(--main-dark);
-        font-weight: 700;
-        box-shadow: 0 0 15px rgba(242, 201, 76, 0.4);
-    }
-
-    button.correct {
-        background-color: var(--success);
-        border-color: var(--success);
-        color: white;
-    }
-
-    button.incorrect {
-        background-color: var(--error);
-        border-color: var(--error);
-        color: white;
-        opacity: 0.7;
-    }
-}
-
 .picker {
-    text-align: center;
-    font: 500 0.85rem Inter, sans-serif;
-    color: var(--main-dark);
-    margin: 0 0 1.5rem;
-    .button { margin: 6px 0; max-width: 44vw; }
-    .spread { display: block; margin-top: 3px; font-size: 0.81rem; font-variant-numeric: tabular-nums; }
+  padding: 13px 0;
+  border-bottom: 1px solid var(--rule);
+  .game-info, small, .outcome {
+    color: var(--quiet); font: 12px/1.25 var(--sans);
+  }
+  .game-info { display: flex; gap: 6px; align-items: center; justify-content: space-between; }
+  time { font-weight: 700; }
+  .game-info span { text-align: right; }
+  .pair {
+    margin-top: 7px; display: grid; align-items: stretch;
+    grid-template-columns: 1fr 22px 1fr;
+  }
+  em { place-self: center; color: var(--quiet); font-size: 14px; }
+  button {
+    display: flex; gap: 7px; align-items: center; text-align: left;
+    padding: 6px 8px; border-radius: 5px; min-height: 48px;
+    font: bold clamp(15px, 4.3vw, 19px)/1.15 var(--serif); letter-spacing: -.45px;
+    overflow-wrap: anywhere;
+    &:hover:enabled { background: #142d4a0c; }
+    &[aria-pressed=true] {
+      background: var(--ink); color: var(--paper);
+      .monogram, small { color: inherit; }
+    }
+  }
+  b { margin-left: auto; font: 700 14px var(--sans); }
+  small { display: block; margin-top: 2px; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  .monogram { flex: none; color: var(--school); min-width: 24px; text-align: center; font: bold 18px var(--serif); letter-spacing: -1px; }
+  .outcome { margin-top: 8px; text-align: center; font-weight: 600; }
+  @media (max-width: 375px) {
+    button { gap: 4px; padding-inline: 3px; font-size: 14px; }
+    .monogram { min-width: 18px; font-size: 15px; }
+    .game-info { font-size: 11px; }
+  }
 }

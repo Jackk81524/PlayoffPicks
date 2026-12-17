@@ -7,9 +7,9 @@ const Layout = () => {
   return (
     <div className="App">
         <Navbar />
-        <div className='page'>
+        <main>
             <Outlet />
-        </div>
+        </main>
     </div>
   )
 }

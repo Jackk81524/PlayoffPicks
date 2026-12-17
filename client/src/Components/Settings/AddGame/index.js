@@ -1,97 +1,37 @@
+import { useContext, useState } from 'react';
 import { PicksContext } from '../../../Context/PicksContext';
 import { useAddGame } from '../../../Hooks/useAddGame';
-import LoadingSpinner from '../../Spinner';
-import './index.scss';
 
-import React, { useContext, useEffect, useState } from 'react'
+export default function AddGame() {
+  const { weeksList, url, refresh } = useContext(PicksContext);
+  const { addGame, loading, error } = useAddGame();
+  const [message, setMessage] = useState('');
 
-const AddGame = () => {
-    const { weeksList, url, refresh } = useContext(PicksContext);
-    const { addGame, loading, error } = useAddGame();
-
-    const [ selectedWeek, setSelectedWeek ] = useState('');
-    const [team1, setTeam1 ] = useState('');
-    const [team2, setTeam2 ] = useState('');
-    const [gameTime, setGameTime] = useState('');
-
-    useEffect(() => {
-        if (!loading && weeksList && weeksList.length > 0) {
-            setSelectedWeek(weeksList[0]);
-        }
-    }, [weeksList, loading]);
-
-    const handleDateChange = (e) => {
-        setGameTime(e.target.value); // Update the state with the selected date
-    };
-
-    const handleTeam1Change = (e) => {
-        setTeam1(e.target.value);
-    };
-
-    const handleTeam2Change = (e) => {
-        setTeam2(e.target.value);
-    };
-
-    const isSubmitDisabled = () => {
-        if(team1 !== '' && team2 !== '' && gameTime !== ''){
-            return false;
-        } else {
-            return true;
-        }
+  async function submit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const away = data.get('away').trim(), home = data.get('home').trim();
+    if (!away || !home || away === home) return setMessage('Enter two different teams.');
+    setMessage('');
+    const ok = await addGame(url + 'addGame', data.get('week'),
+      new Date(data.get('time')).toISOString(), away, home);
+    if (ok) {
+      await refresh();
+      form.reset();
+      setMessage('Game added.');
     }
+  }
 
-    const handleSubmission = async () => {
-        const newDate = new Date(gameTime);
-        const gameTimeUtc = newDate.toISOString();
-        await addGame(url + 'addGame', selectedWeek, gameTimeUtc, team1, team2);
-        await refresh();
-        
-        setTeam1('');
-        setTeam2('');
-        setGameTime('');
-    }
-
-    return (
-        <div className='settings-child'>
-            <select className="dropdown" value={selectedWeek} onChange={(e) => setSelectedWeek(e.target.value)}>
-                {weeksList && weeksList.map((week, index) => (
-                    <option className='option' key={index} value={week}>
-                        {week}
-                    </option>
-                ))}
-            </select>
-            <input 
-                type="text"
-                value={team1}
-                onChange={handleTeam1Change}
-                placeholder='Team 1'
-                className='settings-box'
-            />
-            <input 
-                type="text"
-                value={team2}
-                onChange={handleTeam2Change}
-                placeholder='Team 2'
-                className='settings-box'
-            />
-            <input 
-                type="datetime-local" 
-                value={gameTime} 
-                onChange={handleDateChange}
-                className='settings-box'
-            />
-            <button className='submission'onClick={handleSubmission} disabled={isSubmitDisabled()}>
-                {loading ? (
-                    <LoadingSpinner /> 
-                ) : (
-                    'Submit'
-                )}
-            </button>
-            <div className='result-message'>
-                    {error && <p className="error">{error.message}</p>}
-            </div>
-        </div>
-    )
+  if (!weeksList.length) return <p className="notice">Add a week before adding a game.</p>;
+  return <form className="settings-child" onSubmit={submit}>
+    <label>Round<select name="week" required>
+      {weeksList.map(week => <option key={week}>{week}</option>)}
+    </select></label>
+    <label>Away team<input name="away" required /></label>
+    <label>Home team<input name="home" required /></label>
+    <label>Kickoff · local time<input name="time" type="datetime-local" required /></label>
+    <button className="submission" disabled={loading}>{loading ? 'Saving…' : 'Add game'}</button>
+    <p role="status">{error ? 'Could not save game.' : message}</p>
+  </form>;
 }
-
-export default AddGame

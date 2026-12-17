@@ -1,28 +1,8 @@
-.selectUser {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 3vh;
-
-    button {
-        width: 15vh;
-        height: 15vh;
-        border: 2px solid;
-        border-radius: 50%;
-        background-color: var(--main-medium);
-        border-color: var(--highlight);
-        font-size: 2.5vh;
-        font-family: "Inter", sans-serif;
-        font-weight: 600;
-        color: var(--main-light);
-        cursor: pointer;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-
-        &:hover {
-            background-color: var(--highlight);
-            color: var(--main-dark);
-            transform: scale(1.05);
-            box-shadow: 0 0 20px rgba(242, 201, 76, 0.4);
-        }
-    }
+.players button {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px;
+  padding: 0 8px; font-size: 21px; border-bottom: 1px solid var(--rule);
+  > span:first-child { margin-right: auto; }
+  small { font: 12px var(--sans); color: var(--quiet); }
+  > span:last-child { color: var(--spot); }
+  &:hover { background: #142d4a0a; }
 }

@@ -1,71 +1,30 @@
+import { useContext, useState } from 'react';
 import { PicksContext } from '../../../Context/PicksContext';
 import { useAddWeek } from '../../../Hooks/useAddWeek';
-import LoadingSpinner from '../../Spinner';
-import './index.scss';
 
-import React, { useContext, useState } from 'react'
-
-const AddWeek = () => {
+export default function AddWeek() {
   const { url, refresh } = useContext(PicksContext);
   const { addWeek, loading, error } = useAddWeek();
+  const [message, setMessage] = useState('');
 
-  const [week, setWeek ] = useState('');
-  const [startTime, setStartTime] = useState('');
-
-  const handleDateChange = (e) => {
-      setStartTime(e.target.value); // Update the state with the selected date
-  };
-
-  const handleWeekChange = (e) => {
-      setWeek(e.target.value);
-  };
-
-  const isSubmitDisabled = () => {
-    if(week !== '' && startTime !== ''){
-      return false
-    } else {
-      return true;
+  async function submit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const name = data.get('week').trim();
+    if (!name || name.includes('/')) return setMessage('Enter a week name without slashes.');
+    setMessage('');
+    if (await addWeek(url + 'addWeek', name, new Date(data.get('time')).toISOString())) {
+      await refresh();
+      form.reset();
+      setMessage('Week added.');
     }
   }
 
-  const handleSubmission = async () => {
-      const newDate = new Date(startTime);
-      const startTimeUtc = newDate.toISOString();
-
-      await addWeek(url + 'addWeek', week, startTimeUtc);
-      await refresh();
-      
-      setWeek('');
-      setStartTime('');
-  }
-
-  return (
-    <div className='settings-child'>
-        <input 
-            type="text"
-            value={week}
-            onChange={handleWeekChange}
-            placeholder='Week'
-            className='settings-box'
-        />
-        <input 
-            type="datetime-local" 
-            value={startTime} 
-            onChange={handleDateChange}
-            className='settings-box'
-        />
-        <button className='submission'onClick={handleSubmission} disabled={isSubmitDisabled()}>
-            {loading ? (
-                <LoadingSpinner /> 
-            ) : (
-                'Submit'
-            )}
-        </button>
-        <div className='result-message'>
-                {error && <p className="error">{error.message}</p>}
-        </div>
-    </div>
-  )
+  return <form className="settings-child" onSubmit={submit}>
+    <label>Week name<input name="week" required /></label>
+    <label>Starts · local time<input name="time" type="datetime-local" required /></label>
+    <button className="submission" disabled={loading}>{loading ? 'Saving…' : 'Add week'}</button>
+    <p role="status">{error ? 'Could not save week.' : message}</p>
+  </form>;
 }
-
-export default AddWeek

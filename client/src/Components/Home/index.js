@@ -55,22 +55,32 @@ const Home = () => {
     };
 
     if (loading) return <LoadingSpinner />;
-    if (!current) return <p>{error || 'Waiting for playoff matchups.'}</p>;
+    if (!current) return <p className="notice">{error || 'Waiting for playoff matchups.'}</p>;
+    const league = current.startsWith('CFP ') ? 'College Football Playoff' :
+        current.startsWith('NFL ') || current === 'Super Bowl' ? 'NFL playoffs' : 'Big 7';
+    const title = current.replace(/^(CFP|NFL) /, '').replace('First Round', 'First round');
+    const selection = (id, game) => !locked(game) && id in drafts ? drafts[id] : game.picks[user];
+    const count = games.filter(([id, game]) => selection(id, game)).length;
+    const allLocked = games.every(([, game]) => locked(game));
     return (
         <div className="home">
-            <select aria-label="Round" className="dropdown" value={current} disabled={saving}
+            <div className="masthead">
+                <div className="kicker">{league} · 2026</div>
+                <h1>{title}</h1>
+                <p>{allLocked && games.length ? 'Picks locked' : 'Pick the winner · Locks at kickoff'}</p>
+            </div>
+            {weeksList.length > 1 && <select aria-label="Round" value={current} disabled={saving}
                 onChange={e => { setWeek(e.target.value); setMessage(''); setDrafts({}); }}>
                 {weeksList.map(w => <option key={w}>{w}</option>)}
-            </select>
-            {games.some(([, g]) => !locked(g) && Number.isFinite(g.homeSpread)) &&
-                <p className="line-note">Pick the winner. Spreads are for reference only.</p>}
-            {error && <p>{error} Showing last saved schedule.</p>}
+            </select>}
+            {!games.length && <p className="notice">Waiting for matchups.</p>}
+            {error && <p className="notice error">{error} Showing last saved schedule.</p>}
             {games.map(([id, game]) => <Picker key={id} game={game} locked={locked(game)} saving={saving}
-                selected={!locked(game) && id in drafts ? drafts[id] : game.picks[user]}
+                selected={selection(id, game)}
                 onChange={pick => { setWeek(current); setDrafts({ ...drafts, [id]: pick }); setMessage(''); }} />)}
-            <button className="submission" onClick={submit} disabled={saving || !pending.length}>
-                {saving ? 'Saving…' : 'Submit for ' + user}
-            </button>
+            {!allLocked && <button className="submission" onClick={submit} disabled={saving || !pending.length}>
+                {saving ? 'Saving…' : 'Save picks'} <span>{count} of {games.length} picked</span>
+            </button>}
             <p role="status">{message}</p>
         </div>
     );
